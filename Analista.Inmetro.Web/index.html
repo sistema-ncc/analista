@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Sistema de análise para empresas — BU E&amp;E (Engenharia). Preenchimento do RACT, avaliações e geração de documentos." />
+  <title>Analista BU E&amp;E — Sistema de Análise</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "docx": "https://esm.sh/docx@8.5.0",
+      "file-saver": "https://esm.sh/file-saver@2.0.5"
+    }
+  }
+  </script>
+</head>
+<body class="theme-ract">
+
+  <a href="#conteudo-principal" class="sr-only sr-only-focusable">Pular para o conteúdo principal</a>
+
+  <div id="welcome-screen" class="welcome-screen" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <div class="welcome-screen__panel">
+      <h1 id="welcome-title" class="welcome-screen__title">Analista BU E&amp;E</h1>
+      <p class="welcome-screen__subtitle" style="margin: 0 0 0.75rem; font-size: 1.05rem; font-weight: 600; letter-spacing: 0.01em; color: rgba(255, 255, 255, 0.92);">
+        Sistema de análise para empresas • Engenharia
+      </p>
+      <p class="welcome-screen__helper" style="margin: 0 0 2.25rem; font-size: 0.98rem; line-height: 1.65; color: rgba(255, 255, 255, 0.86);">
+        Preencha o formulário, registre as avaliações e gere os documentos (RACT, Certificado e Confirmação).
+      </p>
+      <button type="button" class="welcome-screen__btn" id="btn-entrar-engenharia" aria-describedby="welcome-cta-hint">Acessar sistema</button>
+      <div id="welcome-cta-hint" style="margin-top: 0.85rem; font-size: 0.85rem; color: rgba(255, 255, 255, 0.78);">
+        Dica: depois, use o menu <strong>Setor</strong> &rarr; <strong>Engenharia</strong>.
+      </div>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell" aria-hidden="true">
+  <div class="sidebar-rail" id="sidebar-rail">
+    <aside class="sidebar" aria-label="Menu principal">
+      <div class="sidebar-top">
+        <h2 class="sidebar-brand">
+        <span class="sidebar-brand-abbr" aria-hidden="true">BU</span>
+        <span class="sidebar-brand-text">Analista BU E&amp;E</span>
+        </h2>
+        <button
+          type="button"
+          class="sidebar-toggle"
+          id="sidebar-toggle"
+          aria-label="Fixar/soltar menu lateral"
+          aria-pressed="false"
+          title="Fixar menu"
+        >
+          <span aria-hidden="true">≡</span>
+        </button>
+      </div>
+      <ul class="menu">
+        <li class="menu-user" aria-label="Usuária de demonstração: Ana Paula Costa, analista técnica. Foto simulada.">
+          <span class="user-avatar" aria-hidden="true">
+            <span class="user-avatar-inner">AP</span>
+          </span>
+          <div class="user-meta">
+            <span class="user-name">Ana Paula Costa</span>
+            <span class="user-role">Analista técnica</span>
+          </div>
+        </li>
+        <li class="menu-item-submenu" data-submenu-root="setor">
+          <button type="button" class="menu-parent" aria-expanded="false" aria-haspopup="true" aria-controls="submenu-setor" id="menu-setor-btn">
+            Setor
+          </button>
+          <ul class="submenu submenu--setor" id="submenu-setor" aria-labelledby="menu-setor-btn">
+            <li class="menu-item-submenu menu-item-submenu--nested" data-submenu-root="engenharia">
+              <button type="button" class="menu-parent menu-parent--nested" aria-expanded="false" aria-haspopup="true" aria-controls="submenu-engenharia-atalhos" id="menu-engenharia-btn">
+                Engenharia
+              </button>
+              <ul class="submenu submenu--nested" id="submenu-engenharia-atalhos" aria-labelledby="menu-engenharia-btn">
+                <li><button type="button" class="submenu-link submenu-link--atalho" data-ract-tab="solicitante">Solicitante</button></li>
+                <li><button type="button" class="submenu-link submenu-link--atalho" data-ract-tab="fabricante">Fabricante</button></li>
+                <li><button type="button" class="submenu-link submenu-link--atalho" data-ract-tab="produto">Dados do produto</button></li>
+                <li><button type="button" class="submenu-link submenu-link--atalho" data-ract-tab="ract">RACT</button></li>
+                <li><button type="button" class="submenu-link submenu-link--atalho" data-ract-tab="certificado">Certificado</button></li>
+                <li><button type="button" class="submenu-link submenu-link--atalho" data-ract-tab="confirmacao">Confirmação</button></li>
+                <li><button type="button" class="submenu-link submenu-link--atalho" data-ract-tab="gerar">Gerar documentos</button></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+  </div>
+
+  <main id="conteudo-principal" class="content" role="main" tabindex="-1">
+    <div id="painel-boas-vindas" class="content-panel content-panel--boas-vindas" aria-hidden="false">
+      <div class="card card-boas-vindas">
+        <h2 class="boas-vindas-titulo">Seja bem-vindo</h2>
+        <p class="boas-vindas-texto">
+          Para abrir o formulário e as etapas do RACT, use o menu <strong>Setor</strong> e clique em <strong>Engenharia</strong>.
+        </p>
+      </div>
+    </div>
+
+    <div id="painel-conteudo-engenharia" class="content-panel content-panel--escondido" aria-hidden="true">
+    <form id="form-engenharia" novalidate>
+
+      <section id="sect-ract">
+        <nav class="form-tabs" aria-label="Etapas do formulário RACT">
+          <button type="button" class="form-tab active" data-form-tab="solicitante">Solicitante</button>
+          <button type="button" class="form-tab" data-form-tab="fabricante">Fabricante</button>
+          <button type="button" class="form-tab" data-form-tab="produto">Dados do produto</button>
+          <button type="button" class="form-tab" data-form-tab="ract">RACT</button>
+          <button type="button" class="form-tab" data-form-tab="certificado">Certificado</button>
+          <button type="button" class="form-tab" data-form-tab="confirmacao">Confirmação</button>
+        </nav>
+
+        <p id="status-msg" class="status" role="status"></p>
+
+        <div id="form-panel-solicitante" class="form-panel active">
+        <div class="card">
+          <h3>Dados do Solicitante</h3>
+          <div class="row">
+            <div class="col">
+              <label for="SolicitanteRazaoSocial">Razão Social</label>
+              <input type="text" id="SolicitanteRazaoSocial" name="SolicitanteRazaoSocial" autocomplete="organization" />
+            </div>
+            <div class="col">
+              <label for="SolicitanteCNPJ">CNPJ</label>
+              <input type="text" id="SolicitanteCNPJ" name="SolicitanteCNPJ" placeholder="00.000.000/0001-00" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <label for="SolicitanteEndereco">Endereço</label>
+              <input type="text" id="SolicitanteEndereco" name="SolicitanteEndereco" />
+            </div>
+            <div class="col">
+              <label for="SolicitanteCEP">CEP</label>
+              <input type="text" id="SolicitanteCEP" name="SolicitanteCEP" />
+            </div>
+            <div class="col">
+              <label for="SolicitantePais">País</label>
+              <input type="text" id="SolicitantePais" name="SolicitantePais" value="Brasil" />
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <div id="form-panel-fabricante" class="form-panel">
+        <div class="card">
+          <h3>Dados do Fabricante</h3>
+          <label>Local de fabricação</label>
+          <div class="radio-group">
+            <label><input type="radio" name="fabricanteLocalTipo" value="Nacional" checked /> Nacional</label>
+            <label><input type="radio" name="fabricanteLocalTipo" value="Internacional" /> Internacional</label>
+          </div>
+          <br />
+          <div class="row">
+            <div class="col">
+              <label for="FabricanteRazaoSocial">Razão Social</label>
+              <input type="text" id="FabricanteRazaoSocial" name="FabricanteRazaoSocial" />
+            </div>
+            <div class="col">
+              <label for="FabricanteCNPJ">CNPJ</label>
+              <input type="text" id="FabricanteCNPJ" name="FabricanteCNPJ" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <label for="FabricanteEndereco">Endereço</label>
+              <input type="text" id="FabricanteEndereco" name="FabricanteEndereco" />
+            </div>
+            <div class="col">
+              <label for="FabricanteCEP">CEP</label>
+              <input type="text" id="FabricanteCEP" name="FabricanteCEP" />
+            </div>
+            <div class="col">
+              <label for="FabricantePais">País</label>
+              <input type="text" id="FabricantePais" name="FabricantePais" />
+            </div>
+          </div>
+          <div class="checkbox-group" style="margin-top: 15px;">
+            <label><input type="checkbox" id="ract-detentor-check" name="IsDetentorTecnologia" /> Detentor da tecnologia (preencher dados abaixo)</label>
+          </div>
+          <div class="ract-detentor-secao" id="ract-detentor-secao" style="display: none; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--ract-border);">
+            <h3 class="titulo-preto">Detentor da tecnologia</h3>
+            <label>Local</label>
+            <div class="radio-group">
+              <label><input type="radio" name="detentorLocalTipo" value="Nacional" checked /> Nacional</label>
+              <label><input type="radio" name="detentorLocalTipo" value="Internacional" /> Internacional</label>
+            </div>
+            <br />
+            <div class="row">
+              <div class="col">
+                <label for="DetentorTecnologiaRazaoSocial">Razão Social</label>
+                <input type="text" id="DetentorTecnologiaRazaoSocial" name="DetentorTecnologiaRazaoSocial" disabled />
+              </div>
+              <div class="col">
+                <label for="DetentorTecnologiaCNPJ">CNPJ</label>
+                <input type="text" id="DetentorTecnologiaCNPJ" name="DetentorTecnologiaCNPJ" disabled />
+              </div>
+            </div>
+            <div class="row">
+              <div class="col">
+                <label for="DetentorTecnologiaEndereco">Endereço</label>
+                <input type="text" id="DetentorTecnologiaEndereco" name="DetentorTecnologiaEndereco" disabled />
+              </div>
+              <div class="col">
+                <label for="DetentorTecnologiaCEP">CEP</label>
+                <input type="text" id="DetentorTecnologiaCEP" name="DetentorTecnologiaCEP" disabled />
+              </div>
+              <div class="col">
+                <label for="DetentorTecnologiaPais">País</label>
+                <input type="text" id="DetentorTecnologiaPais" name="DetentorTecnologiaPais" disabled />
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <div id="form-panel-produto" class="form-panel">
+        <div class="card">
+          <h3>Dados do Produto</h3>
+          <div class="row">
+            <div class="col">
+              <label for="Escopo">Escopo</label>
+              <input type="text" id="Escopo" name="Escopo" value="Avaliação da Conformidade para Aquecedores de Água a Gás" />
+            </div>
+            <div class="col">
+              <label for="Portaria">Portaria</label>
+              <input type="text" id="Portaria" name="Portaria" value="PORTARIA Nº 89, DE 22 DE MARÇO DE 2022" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <label>Tipo de produto</label>
+              <div class="radio-group">
+                <label><input type="radio" name="tipoProduto" value="Instantâneo" checked /> Instantâneo</label>
+                <label><input type="radio" name="tipoProduto" value="Acumulação" /> Acumulação</label>
+              </div>
+            </div>
+            <div class="col">
+              <label for="ModeloProduto">Modelo</label>
+              <input type="text" id="ModeloProduto" name="ModeloProduto" />
+            </div>
+          </div>
+          <br />
+          <div class="row">
+            <div class="col">
+              <label for="Marca">Marca</label>
+              <input type="text" id="Marca" name="Marca" />
+            </div>
+            <div class="col">
+              <label for="Familia">Família</label>
+              <input type="text" id="Familia" name="Familia" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="col">
+              <label for="NormaPrincipal">Norma principal</label>
+              <input type="text" id="NormaPrincipal" name="NormaPrincipal" value="ABNT NBR 8130:2004" />
+            </div>
+            <div class="col">
+              <label for="NormaSecundaria">Norma secundária</label>
+              <input type="text" id="NormaSecundaria" name="NormaSecundaria" />
+            </div>
+          </div>
+        </div>
+        </div>
+
+        <div id="form-panel-ract" class="form-panel">
+        <div class="card card-avaliacoes-unificado">
+          <h3>RACT</h3>
+          <label>Situação da certificação</label>
+          <div class="checkbox-group">
+            <label><input type="checkbox" name="situacaoCert" value="Inicial" /> Inicial</label>
+            <label><input type="checkbox" name="situacaoCert" value="Manutenção" /> Manutenção</label>
+            <label><input type="checkbox" name="situacaoCert" value="Revisão" /> Revisão</label>
+            <label><input type="checkbox" name="situacaoCert" value="Recertificação" /> Recertificação</label>
+            <label><input type="checkbox" name="situacaoCert" value="Transferencia" /> Transferência</label>
+            <label><input type="checkbox" name="situacaoCert" value="Encerramento" /> Encerramento</label>
+            <label><input type="checkbox" name="situacaoCert" value="Declaração" /> Declaração</label>
+            <label><input type="checkbox" name="situacaoCert" value="Correção" /> Correção</label>
+            <label class="outro-wrap">
+              <input type="checkbox" name="situacaoCert" value="Outro" id="situacaoOutro" /> Outro:
+              <input type="text" id="situacaoOutroTexto" name="situacaoOutroTexto" placeholder="___________" />
+            </label>
+          </div>
+          <div class="row">
+            <div class="col">
+              <label for="NumeroProcesso">Número do processo (NCC)</label>
+              <input type="text" id="NumeroProcesso" name="NumeroProcesso" />
+            </div>
+            <div class="col">
+              <label for="Fluig">Fluig</label>
+              <input type="text" id="Fluig" name="Fluig" />
+            </div>
+          </div>
+          <label for="ObservacoesGerais">Observações</label>
+          <textarea id="ObservacoesGerais" name="ObservacoesGerais" rows="4"></textarea>
+          <p class="hint historico-inline-hint">Cada registro em <strong>uma linha</strong>: <strong>Ref.</strong> (0 a 50), <strong>Data</strong>, <strong>Histórico</strong> (ordem da avaliação) e <strong>Detalhes</strong>.</p>
+          <div id="historico-avaliacoes"></div>
+          <button type="button" class="add" id="btn-add-historico">+ Adicionar registro</button>
+          <div class="botoes-acoes botoes-acoes-aba-avaliacoes">
+            <button type="button" class="botao botao-registro" id="btn-registro-avaliacao">Registro da avaliação</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="botoes-gerar-linha">
+            <button type="button" class="botao botao-previsualizacao" id="btn-previsualizacao-ract">Pré-visualização</button>
+            <button type="button" class="botao" id="btn-ract">Baixar RACT</button>
+          </div>
+        </div>
+        </div>
+
+        <div id="form-panel-certificado" class="form-panel">
+        <div id="secao-certificacao" class="card">
+            <h3>Certificado</h3>
+            <div class="row">
+              <div class="col">
+                <label for="CertNumero">Nº do certificado</label>
+                <input type="text" id="CertNumero" name="CertNumero" />
+              </div>
+              <div class="col">
+                <label for="CertRevisao">Revisão</label>
+                <input type="text" id="CertRevisao" name="CertRevisao" />
+              </div>
+            </div>
+            <div class="row">
+              <div class="col">
+                <label for="DataAuditoria">Data de auditoria</label>
+                <input type="text" id="DataAuditoria" name="DataAuditoria" placeholder="Data de auditoria" />
+              </div>
+              <div class="col">
+                <label for="CertDataEmissao">Data de emissão</label>
+                <input type="text" id="CertDataEmissao" name="CertDataEmissao" />
+              </div>
+              <div class="col">
+                <label for="CertValidade">Validade</label>
+                <input type="text" id="CertValidade" name="CertValidade" />
+              </div>
+            </div>
+        </div>
+        <div class="card">
+          <label>Relatórios de ensaio</label>
+          <div id="relatorios-ensaio"></div>
+          <button type="button" class="add" id="btn-add-relatorio">+ Adicionar relatório de ensaios</button>
+
+          <label class="label-modelos">Modelos (certificado CCT)</label>
+          <div id="modelos-ract"></div>
+          <button type="button" class="add" id="btn-add-modelo-ract">+ Adicionar modelo</button>
+          <button type="button" class="add" id="btn-caracteristicas-adicionais">Caracteristicas Adicionais</button>
+        </div>
+        <div class="card">
+          <div class="botoes-gerar-linha">
+            <button type="button" class="botao botao-previsualizacao" id="btn-previsualizacao-cert">Pré-visualização</button>
+            <button type="button" class="botao" id="btn-certificado">Baixar certificado (CCT)</button>
+          </div>
+        </div>
+        </div>
+
+        <div id="form-panel-confirmacao" class="form-panel">
+        <div id="secao-confirmacao" class="card">
+            <h3>Confirmação</h3>
+            <div class="row">
+              <div class="col">
+                <label for="ConfProximoAcompanhamento">Próximo acompanhamento até</label>
+                <input type="text" id="ConfProximoAcompanhamento" name="ConfProximoAcompanhamento" />
+              </div>
+              <div class="col">
+                <label for="ConfPeriodicidade">Periodicidade do acompanhamento</label>
+                <input type="text" id="ConfPeriodicidade" name="ConfPeriodicidade" />
+              </div>
+            </div>
+            <div class="row">
+              <div class="col">
+                <label for="DataAuditoriaConfirmacao">Data de auditoria</label>
+                <input type="text" id="DataAuditoriaConfirmacao" placeholder="Data de auditoria" autocomplete="off" />
+              </div>
+            </div>
+        </div>
+        <div class="card">
+          <div class="botoes-gerar-linha">
+            <button type="button" class="botao botao-previsualizacao" id="btn-previsualizacao-conf">Pré-visualização</button>
+            <button type="button" class="botao" id="btn-confirmacao">Baixar confirmação</button>
+          </div>
+        </div>
+        </div>
+
+      </section>
+
+    </form>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <span>Analista BU E&amp;E — integração RACT + engenharia. Para DOCX RACT a partir de template (na pré-visualização), coloque <code>templates/RACT.docx</code> copiado da pasta NCC.</span>
+  </footer>
+  </div>
+
+  <div class="modal-overlay" id="modal-preview-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-preview-title">
+      <div class="modal-header">
+        <h3 id="modal-preview-title">Pré-visualização</h3>
+        <div class="modal-actions">
+          <button type="button" class="botao botao-previsualizacao" id="btn-download-docx-ract" style="display: none;">Baixar DOCX (template RACT)</button>
+          <button type="button" class="botao" id="btn-fechar-modal">Fechar</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="preview-page" id="preview-container">
+          <div class="preview-muted">Preencha o formulário e use uma opção de pré-visualização.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-registro-overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-registro-title">
+      <div class="modal-header">
+        <h3 id="modal-registro-title">Registro da avaliação</h3>
+        <div class="modal-actions">
+          <button type="button" class="botao" id="btn-fechar-registro">Fechar</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="preview-page">
+          <div class="registro-header" id="registro-header-info"></div>
+          <table class="registro-tabela" id="registro-tabela">
+            <thead>
+              <tr>
+                <th style="width: 28%">Requisito</th>
+                <th style="width: 22%">Avaliação</th>
+                <th>Observações</th>
+                <th class="registro-th-acoes" style="width: 4.5rem">Ações</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js"></script>
+  <script src="js/welcome-entry.js"></script>
+  <script src="js/ract-features.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
